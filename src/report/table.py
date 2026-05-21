@@ -1,6 +1,7 @@
 from functools import wraps
+from sqlite3 import Cursor
 
-from utils import colors
+import utils.colors as colors
 
 
 class TableFormatter:
@@ -16,38 +17,81 @@ class TableFormatter:
         self.highlight_color = color_code
         return self
 
-    def print_data(self, data: list, cols: [str]):
-        col_width = [len(col) + 2 for col in cols]
+    def print_data(self, data: list, cols: [str] = None):
+        if not cols:
+            self.print_data_wo_header(data)
+            return
 
-        for i in range(len(data[0])):
-            a = max(self._get_length(d[i]) for d in data)
-            col_width[i] = max(col_width[i], a)
+        cols_to_perform = min(len(data[0]), len(cols)) if data else len(cols)
 
-        print(col_width)
+        col_width = [len(col) + 2 for col in cols[:cols_to_perform]]
 
-        head_presentation = [c.center(col_width[i]) for i, c in enumerate(cols)]
+        if data and data[0]:
+            for i in range(cols_to_perform):
+                a = max(self._get_length(d[i]) for d in data)
+                col_width[i] = max(col_width[i], a)
 
-        thead = colors.black + colors.blue + "|" + "|".join(head_presentation) + "|" + colors.reset
+        head_presentation = [
+            cols[i].center(col_width[i]) for i in range(cols_to_perform)
+        ]
+
+        thead = colors.black + colors.blue + "|".join(head_presentation) + colors.reset
 
         print(thead)
 
-        for i, d in enumerate(data):
-            bg_color = colors.BG256.gray5 if i % 2 == 0 else colors.black
+        if data and data[0]:
+            for i, d in enumerate(data):
+                bg_color = colors.BG256.gray5 if i % 2 == 0 else colors.black
 
-            color = ""
+                color = colors.white
 
-            if self.high_light != [] and any(hl for hl in self.high_light if hl(d)):
-                color = self.highlight_color
+                if self.high_light != [] and any(hl for hl in self.high_light if hl(d)):
+                    color = self.highlight_color
 
-            row_presentation = [
-                self._to_padded(val, col_width[j]) for j, val in enumerate(d)
-            ]
+                row_presentation = [
+                    self._to_padded(d[j], col_width[j]) for j in range(cols_to_perform)
+                ]
 
-            row = (
-                bg_color + color + "|" + "|".join(row_presentation) + "|" + colors.reset
-            )
+                row = bg_color + color + "|".join(row_presentation) + colors.reset
 
-            print(row)
+                print(row)
+        else:
+            bg_color = colors.BG256.gray5
+            color = colors.white
+            print(bg_color + color + "Нет записей".center(sum(col_width)))
+
+    def print_data_wo_header(self, data: list):
+        cols_to_perform = len(data[0])
+        col_width = [self._get_length(d) for d in data[0]]
+
+        for i in range(cols_to_perform):
+            a = max(self._get_length(d[i]) + 1 for d in data)
+            col_width[i] = max(col_width[i], a)
+
+        if data and data[0]:
+            for i, d in enumerate(data):
+                bg_color = colors.BG256.gray5 if i % 2 == 0 else colors.black
+
+                color = colors.white
+
+                if self.high_light != [] and any(hl for hl in self.high_light if hl(d)):
+                    color = self.highlight_color
+
+                row_presentation = [
+                    self._to_padded(d[j], col_width[j]) for j in range(cols_to_perform)
+                ]
+
+                row = bg_color + color + "|".join(row_presentation) + colors.reset
+
+                print(row)
+
+    def print(self, cursor: Cursor):
+        if not cursor:
+            return
+
+        cols = [desc[0] for desc in cursor.description]
+        data = cursor.fetchall()
+        self.print_data(data, cols)
 
     def _get_length(self, val):
 

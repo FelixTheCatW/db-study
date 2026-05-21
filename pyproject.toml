@@ -39,12 +39,14 @@ exclude = ["tests", "notebooks", "data"]
 
 [tool.pytest.ini_options]
 minversion = "7.0"
+pythonpath = ["src"]
 testpaths = ["tests"]
 python_files = "test_*.py"
 python_classes = "Test*"
 python_functions = "test_*"
 addopts = "-v --tb=short --strict-markers"
 cache_dir = ".pytest_cache"
+
 
 [tool.black]
 line-length = 88
