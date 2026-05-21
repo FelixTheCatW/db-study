@@ -71,6 +71,8 @@ instance/
 # Sphinx documentation
 docs/_build/
 
+# database files
+*.db
 # PyBuilder
 .pybuilder/
 target/
@@ -216,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# database files
+*.db
