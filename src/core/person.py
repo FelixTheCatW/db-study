@@ -1,0 +1,135 @@
+import random
+from dataclasses import dataclass, field
+
+from faker import Faker
+from core.registries import ACTIVITY_FACTORS, ACTIVITY_LEVELS, GOALS
+
+
+@dataclass
+class Person:
+    user_id: int
+    name: str
+    activity_level: str
+    height_cm: int
+    age: int
+    gender: str
+    weight_kg: float
+    goal: str
+    city: str
+    loca: str
+
+    bmr: float = field(init=False, default=0.0)
+    target_cal_per_day: float = field(init=False, default=0.0)
+    target_protein_g: float = field(init=False, default=0.0)
+    tdee: float = field(init=False, default=0.0)
+
+    def __init__(
+        self,
+        user_id,
+        name: str,
+        gender: str,
+        age,
+        height_cm,
+        weight_kg,
+        goal,
+        activity_level,
+        loca,
+        city,
+    ):
+        self.user_id = user_id
+        self.name = name
+        self.gender = gender
+        self.age = age
+        self.height_cm = height_cm
+        self.weight_kg = weight_kg
+        self.goal = goal
+        self.activity_level = activity_level
+        self.loca = loca
+        self.city = city
+
+    def as_tuple(self):
+        return (
+            self.user_id,
+            self.name,
+            self.gender,
+            self.age,
+            self.height_cm,
+            self.weight_kg,
+            self.goal,
+            self.activity_level,
+            self.loca,
+            self.city,
+            self.bmr,
+            self.target_cal_per_day,
+            self.target_protein_g,
+            self.tdee,
+        )
+
+
+def random_person(user_id: int, locale: str) -> Person:
+    fake = Faker(locale)
+    gender = random.choice(["мужской", "женский"])
+    if gender == "мужской":
+        weight = round(random.uniform(60, 120), 1)
+        name = fake.name_male()
+    else:
+        weight = round(random.uniform(50, 100), 1)
+        name = fake.name_female()
+    person = Person(
+        user_id=user_id,
+        name=name,
+        age=random.randint(18, 70),
+        gender=gender,
+        height_cm=random.randint(150, 195),
+        weight_kg=weight,
+        goal=random.choice(list(GOALS.values())),
+        activity_level=random.choice(list(ACTIVITY_LEVELS.values())),
+        loca=locale,
+        city=fake.city(),
+    )
+    person.bmr = calculate_bmr(
+        person.weight_kg, person.height_cm, person.age, person.gender
+    )
+    person.tdee = calculate_tdee(person.bmr, person.activity_level)
+    person.target_cal_per_day = get_target_calories(person.tdee, person.goal)
+    person.target_protein_g = get_target_protein_g(person.weight_kg, person.goal, person.activity_level)
+
+    return person
+
+
+def calculate_bmr(weight_kg, height_cm, age, gender):
+    """Harris-Benedict (пересмотренный)"""
+    if gender == "мужской":
+        return 88.362 + (13.397 * weight_kg) + (4.799 * height_cm) - (5.677 * age)
+    else:
+        return 447.593 + (9.247 * weight_kg) + (3.098 * height_cm) - (4.330 * age)
+
+
+def calculate_tdee(bmr, activity_level):
+    return bmr * ACTIVITY_FACTORS[activity_level]
+
+def get_target_protein_g(weight_kg, goal, activity_level):
+    """
+    Более точный расчёт с учётом активности.
+    """
+    base = 1.2  # для поддержания
+    if goal == "похудение":
+        base = 1.6
+    elif goal == "набор мышц":
+        base = 2.0
+
+    extra = 0
+    if activity_level in ("высокий", "очень высокий"):
+        extra = 0.3
+    elif activity_level == "умеренный":
+        extra = 0.1
+
+    return weight_kg * (base + extra)
+
+def get_target_calories(tdee, goal):
+    if goal == "похудение":
+        return tdee - 500
+    elif goal == "набор_мышц":
+        return tdee + 300
+    else:  # поддержание
+        return tdee
