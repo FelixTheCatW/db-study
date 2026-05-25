@@ -2,7 +2,8 @@ import random
 from dataclasses import dataclass, field
 
 from faker import Faker
-from core.registries import ACTIVITY_FACTORS, ACTIVITY_LEVELS, GOALS
+
+from src.core.registries import ACTIVITY_FACTORS, ACTIVITY_LEVELS, GOALS
 
 
 @dataclass
@@ -49,7 +50,7 @@ class Person:
 
     def as_tuple(self):
         return (
-            self.user_id,
+            # self.user_id,
             self.name,
             self.gender,
             self.age,
