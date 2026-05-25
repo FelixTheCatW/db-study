@@ -1,7 +1,7 @@
 from functools import wraps
 from sqlite3 import Cursor
 
-import utils.colors as colors
+import src.utils.colors as colors
 
 
 class TableFormatter:
@@ -10,7 +10,7 @@ class TableFormatter:
         self.highlight_color = colors.yellow
 
     def with_highlight(self, condition):
-        self.high_light.append(self.safe_call()(condition))
+        self.high_light.append(self.safe_call(condition))
         return self
 
     def with_highlight_color(self, color_code):
@@ -131,15 +131,12 @@ class TableFormatter:
 
         return str(val).ljust(width)
 
-    def safe_call(self, default=False):
-        def decorator(func):
-            @wraps(func)
-            def wrapper(*args, **kwargs):
-                try:
-                    return func(*args, **kwargs)
-                except Exception:
-                    return default
+    def safe_call(self, func, default=False):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            try:
+                return func(*args, **kwargs)
+            except Exception:
+                return default
 
-            return wrapper
-
-        return decorator
+        return wrapper
