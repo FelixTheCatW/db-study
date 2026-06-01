@@ -96,7 +96,7 @@ class TableFormatter:
     def _get_length(self, val):
 
         if val is None:
-            return
+            return 0
 
         if isinstance(val, bytes):
             return len(val)
