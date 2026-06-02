@@ -67,7 +67,7 @@ class Person:
         )
 
 
-def random_person(user_id: int, locale: str) -> Person:
+def random_person(user_id: int = 0, locale: str = "ru_RU") -> Person:
     fake = Faker(locale)
     gender = random.choice(["мужской", "женский"])
     if gender == "мужской":
