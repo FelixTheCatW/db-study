@@ -8,7 +8,7 @@ from src.core.registries import ACTIVITY_FACTORS, ACTIVITY_LEVELS, GOALS
 
 @dataclass
 class Person:
-    user_id: int
+    id: int
     name: str
     activity_level: str
     height_cm: int
@@ -24,33 +24,10 @@ class Person:
     target_protein_g: float = field(init=False, default=0.0)
     tdee: float = field(init=False, default=0.0)
 
-    def __init__(
-        self,
-        user_id,
-        name: str,
-        gender: str,
-        age,
-        height_cm,
-        weight_kg,
-        goal,
-        activity_level,
-        loca,
-        city,
-    ):
-        self.user_id = user_id
-        self.name = name
-        self.gender = gender
-        self.age = age
-        self.height_cm = height_cm
-        self.weight_kg = weight_kg
-        self.goal = goal
-        self.activity_level = activity_level
-        self.loca = loca
-        self.city = city
 
     def as_tuple(self):
         return (
-            # self.user_id,
+            # self.id,
             self.name,
             self.gender,
             self.age,
@@ -77,7 +54,7 @@ def random_person(user_id: int = 0, locale: str = "ru_RU") -> Person:
         weight = round(random.uniform(50, 100), 1)
         name = fake.name_female()
     person = Person(
-        user_id=user_id,
+        id=user_id,
         name=name,
         age=random.randint(18, 70),
         gender=gender,
